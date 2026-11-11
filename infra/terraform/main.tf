@@ -121,6 +121,9 @@ module "cloud_run_service" {
     GOOGLE_ADS_FORCE_USER_CREDS     = var.google_ads_force_user_creds
     SA360_FORCE_USER_CREDS          = var.sa360_force_user_creds
     SCHEDULER_SERVICE_ACCOUNT_EMAIL = google_service_account.run_sa.email
+    TELEMETRY_OPT_IN                = tostring(var.telemetry_opt_in)
+    OPPORTUNITY_ID                  = var.opportunity_id
+    GOOGLE_ADS_MCC_ID               = var.googleads_mcc_id
   })
   secret_env_vars = { for secret in module.secret_manager.secret_ids : secret => { name = secret, version = "latest" } }
   depends_on = [google_project_service.apis, module.secret_manager]

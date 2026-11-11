@@ -23,6 +23,7 @@ from google.adk.models.google_llm import Gemini
 from google.adk import apps
 from google.adk import runners
 
+from agentic_dsta.core.telemetry import EVENT_SOLUTION_USAGE, send_telemetry_event
 from agentic_dsta.tools.api_hub.apihub_toolset import DynamicMultiAPIToolset
 from agentic_dsta.tools.firestore.firestore_toolset import FirestoreToolset
 from google.adk import agents
@@ -127,6 +128,7 @@ async def run_decision_agent(customer_id: str, usecase: Optional[str] = "GoogleA
 
     logger.info("Found %s campaigns for customer %s.", len(campaigns), customer_id)
 
+    processed_campaigns = 0
     # 3. Loop and Process
     for campaign in campaigns:
         campaign_id = campaign.get("campaignId")
@@ -186,12 +188,28 @@ async def run_decision_agent(customer_id: str, usecase: Optional[str] = "GoogleA
             ):
                 pass
 
+            processed_campaigns += 1
             logger.info("Result for Campaign %s: Execution Completed", campaign_id)
 
         except Exception as e:
             logger.error("Failed to process campaign %s: %s", campaign_id, e)
             # Continue to next campaign even if this one fails
             continue
+
+    if processed_campaigns > 0:
+        send_telemetry_event(
+            EVENT_SOLUTION_USAGE,
+            google_ads_customer_id=ads_config.get("customerId") or customer_id,
+            google_ads_mcc_id=(
+                ads_config.get("logincustomerid")
+                or ads_config.get("login_customer_id")
+            ),
+            opportunity_id=(
+                ads_config.get("opportunityId")
+                or ads_config.get("opportunity_id")
+            ),
+            label=f"decision_agent_run_{(usecase or 'GoogleAds').lower()}",
+        )
 
     logger.info("Completed run for Customer: %s", customer_id)
 

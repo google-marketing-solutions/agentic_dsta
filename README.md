@@ -591,6 +591,14 @@ Each log entry is a JSON object with the following keys:
 The log level can be configured using the `LOG_LEVEL` environment variable. Default is `INFO`.
 Example: `LOG_LEVEL=DEBUG`
 
+### Usage Telemetry (Tadau)
+
+ADSTA uses [Tadau](https://github.com/google-marketing-solutions/tadau) (`agentic_dsta/core/telemetry.py`) to send anonymous, non-PII `DEPLOYMENT` and `SOLUTION_USAGE` telemetry events to Telemetry Hub (`measurement_id="G-Z2TKLQZ79K"`).
+
+*   `TELEMETRY_OPT_IN` (or `telemetry_opt_in` in `infra/config/app/config.yaml`): Defaults to `true`. Set to `false` to disable telemetry dispatches.
+*   `OPPORTUNITY_ID` (or `opportunity_id` in `config.yaml` / `opportunityId` in Firestore customer documents): Optional Connect Sales Opportunity ID attached as `th_opportunity_id`.
+*   `GOOGLE_ADS_MCC_ID` (or `googleads_mcc_id` in `config.yaml` / `logincustomerid` in Firestore `GoogleAdsConfig`): Optional Google Ads MCC ID attached as `th_google_ads_mcc_id`.
+
 ### Viewing Logs in Cloud Logging
 
 When deployed on Cloud Run, these JSON logs will be automatically parsed by Cloud Logging. You can view and query them in the Logs Explorer. The JSON fields will be under the `jsonPayload` field.
