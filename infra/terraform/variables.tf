@@ -291,6 +291,24 @@ variable "sa360_customer_id" {
   default     = ""
 }
 
+variable "telemetry_opt_in" {
+  description = "Whether Telemetry Hub usage tracking via Tadau is enabled."
+  type        = bool
+  default     = true
+}
+
+variable "opportunity_id" {
+  description = "Optional Connect Sales Opportunity ID associated with this deployment."
+  type        = string
+  default     = ""
+}
+
+variable "googleads_mcc_id" {
+  description = "Optional Google Ads Manager (MCC) ID associated with this deployment."
+  type        = string
+  default     = ""
+}
+
 # --- Secrets ---
 # Secrets are now managed by the deploy.sh script and read directly by the secret_manager module
 variable "apihub_vertex_location" {

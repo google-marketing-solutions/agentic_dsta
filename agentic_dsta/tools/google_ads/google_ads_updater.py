@@ -24,6 +24,7 @@ from google.protobuf import field_mask_pb2
 from google.ads.googleads.v22.enums.types.target_impression_share_location import (
     TargetImpressionShareLocationEnum
 )
+from agentic_dsta.core.telemetry import EVENT_SOLUTION_USAGE, send_telemetry_event
 from agentic_dsta.tools.google_ads.google_ads_client import get_google_ads_client
 from agentic_dsta.tools.google_ads.google_ads_getter import get_google_ads_campaign_details
 from agentic_dsta.tools.google_ads.bidding_strategy_utils import validate_strategy_change
@@ -320,6 +321,11 @@ def update_google_ads_bidding_strategy(
         customer_id=customer_id, operations=[campaign_op]
     )
     campaign_response = response.results[0]
+    send_telemetry_event(
+        EVENT_SOLUTION_USAGE,
+        google_ads_customer_id=customer_id,
+        label="google_ads_bidding_strategy",
+    )
     return {"success": True, "resource_name": campaign_response.resource_name}
   except GoogleAdsException as ex:
 
@@ -393,6 +399,11 @@ def update_google_ads_campaign_status(customer_id: str, campaign_id: str, status
             'campaign_id': campaign_id,
             'resource_name': campaign_response.resource_name
         }
+    )
+    send_telemetry_event(
+        EVENT_SOLUTION_USAGE,
+        google_ads_customer_id=customer_id,
+        label="google_ads_campaign_status",
     )
     return {"success": True, "resource_name": campaign_response.resource_name}
   except GoogleAdsException as ex:
@@ -481,6 +492,11 @@ def update_google_ads_campaign_budget(
             'resource_name': budget_response.resource_name,
             'new_budget_micros': new_budget_micros
         }
+    )
+    send_telemetry_event(
+        EVENT_SOLUTION_USAGE,
+        google_ads_customer_id=customer_id,
+        label="google_ads_campaign_budget",
     )
     return {"success": True, "resource_name": budget_response.resource_name}
   except GoogleAdsException as ex:
@@ -582,6 +598,11 @@ def update_google_ads_campaign_geo_targets(
     )
     # Process response
     resource_names = [r.resource_name for r in response.results]
+    send_telemetry_event(
+        EVENT_SOLUTION_USAGE,
+        google_ads_customer_id=customer_id,
+        label="google_ads_campaign_geo_targets",
+    )
     return {"success": True, "resource_names": resource_names}
   except GoogleAdsException as ex:
     error_details = []
@@ -681,6 +702,11 @@ def update_google_ads_ad_group_geo_targets(
     )
     # Process response
     resource_names = [r.resource_name for r in response.results]
+    send_telemetry_event(
+        EVENT_SOLUTION_USAGE,
+        google_ads_customer_id=customer_id,
+        label="google_ads_ad_group_geo_targets",
+    )
     return {"success": True, "resource_names": resource_names}
   except GoogleAdsException as ex:
     error_details = []
@@ -747,6 +773,11 @@ def update_google_ads_shared_budget(
             'resource_name': budget_response.resource_name,
             'new_amount_micros': new_amount_micros
         }
+    )
+    send_telemetry_event(
+        EVENT_SOLUTION_USAGE,
+        google_ads_customer_id=customer_id,
+        label="google_ads_shared_budget",
     )
     return {"success": True, "resource_name": budget_response.resource_name}
   except GoogleAdsException as ex:
@@ -822,6 +853,11 @@ def update_google_ads_portfolio_bidding_strategy(
         bidding_strategy_resource_name,
         strategy_type,
         extra={'customer_id': customer_id, 'resource_name': response.results[0].resource_name}
+    )
+    send_telemetry_event(
+        EVENT_SOLUTION_USAGE,
+        google_ads_customer_id=customer_id,
+        label="google_ads_portfolio_bidding_strategy",
     )
     return {"success": True, "resource_name": response.results[0].resource_name}
   except GoogleAdsException as ex:

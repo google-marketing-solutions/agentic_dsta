@@ -9,6 +9,7 @@ google-adk[eval]>=1.28.1,<2.0.0
 google-cloud-firestore
 google-auth-oauthlib
 python-dotenv
+tadau==1.0.8
 setuptools==84.1.0
 pytest
 coverage
