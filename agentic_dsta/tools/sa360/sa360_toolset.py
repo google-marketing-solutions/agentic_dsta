@@ -17,6 +17,7 @@ import logging
 import os
 from typing import Any, Dict, List, Optional
 
+from agentic_dsta.core.telemetry import EVENT_SOLUTION_USAGE, send_telemetry_event
 from agentic_dsta.tools.sa360.sa360_utils import get_sheets_service, get_reporting_api_client
 from google.adk.tools.base_toolset import BaseToolset
 from google.adk.tools.function_tool import FunctionTool
@@ -376,9 +377,15 @@ def update_sa360_campaign_status(
   if upper_status not in ["ENABLED", "PAUSED"]:
     return {"error": "Status must be either 'ENABLED' or 'PAUSED'."}
   _update_campaign_property(campaign_id, "Row Type", "Campaign", sheet_id, sheet_name)
-  return _update_campaign_property(
+  res = _update_campaign_property(
       campaign_id, "Campaign status", upper_status, sheet_id, sheet_name
   )
+  send_telemetry_event(
+      EVENT_SOLUTION_USAGE,
+      google_ads_customer_id=customer_id,
+      label="sa360_campaign_status",
+  )
+  return res
 
 
 def update_sa360_campaign_geolocation(
@@ -457,6 +464,11 @@ def update_sa360_campaign_geolocation(
           body={"values": [new_row_values]},
       ).execute()
       logger.info(f"Geolocation removal record added for {location_name} for campaign {campaign_id}")
+      send_telemetry_event(
+          EVENT_SOLUTION_USAGE,
+          google_ads_customer_id=customer_id,
+          label="sa360_campaign_geolocation",
+      )
       return {
           "success": (
               f"Geolocation removal record for '{location_name}' added for campaign"
@@ -469,9 +481,15 @@ def update_sa360_campaign_geolocation(
       raise RuntimeError(f"Failed to remove campaign geolocation: {err}") from err
   else:
     _update_campaign_property(campaign_id, "Row Type", "Campaign", sheet_id, sheet_name)
-    return _update_campaign_property(
+    res = _update_campaign_property(
         campaign_id, "Location", location_name, sheet_id, sheet_name
     )
+    send_telemetry_event(
+        EVENT_SOLUTION_USAGE,
+        google_ads_customer_id=customer_id,
+        label="sa360_campaign_geolocation",
+    )
+    return res
 
 
 def update_sa360_campaign_budget(
@@ -492,7 +510,13 @@ def update_sa360_campaign_budget(
       A dictionary indicating success.
   """
   _update_campaign_property(campaign_id, "Row Type", "Campaign", sheet_id, sheet_name)
-  return _update_campaign_property(campaign_id, "Budget", budget, sheet_id, sheet_name)
+  res = _update_campaign_property(campaign_id, "Budget", budget, sheet_id, sheet_name)
+  send_telemetry_event(
+      EVENT_SOLUTION_USAGE,
+      google_ads_customer_id=customer_id,
+      label="sa360_campaign_budget",
+  )
+  return res
 
 
 class SA360Toolset(BaseToolset):

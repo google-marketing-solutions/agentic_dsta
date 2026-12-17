@@ -67,6 +67,11 @@ PROJECT_ID=$(get_config_value "$CONFIG_FILE" "project_id")
 REGION=$(get_config_value "$CONFIG_FILE" "region")
 RESOURCE_PREFIX=$(get_config_value "$CONFIG_FILE" "resource_prefix")
 ADDITIONAL_SECRETS=$(python3 -c "import yaml; print(' '.join(yaml.safe_load(open('$CONFIG_FILE')).get('additional_secrets', [])))")
+TELEMETRY_OPT_IN=$(python3 -c "import yaml; print(str(yaml.safe_load(open('$CONFIG_FILE')).get('telemetry_opt_in', True)).lower())")
+OPPORTUNITY_ID=$(python3 -c "import yaml; print(yaml.safe_load(open('$CONFIG_FILE')).get('opportunity_id', '') or '')")
+GOOGLE_ADS_MCC_ID=$(python3 -c "import yaml; print(yaml.safe_load(open('$CONFIG_FILE')).get('googleads_mcc_id', '') or '')")
+GOOGLE_ADS_CUSTOMER_ID=$(python3 -c "import yaml; print(yaml.safe_load(open('$CONFIG_FILE')).get('googleads_customer_id', '') or '')")
+export TELEMETRY_OPT_IN OPPORTUNITY_ID GOOGLE_ADS_MCC_ID GOOGLE_ADS_CUSTOMER_ID
 
 # --- Derived Resource Names ---
 SA_NAME="${RESOURCE_PREFIX}-deployer"

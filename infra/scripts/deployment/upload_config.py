@@ -16,8 +16,19 @@ import argparse
 import json
 import logging
 import os
+import sys
 from google.cloud import firestore
 from google.oauth2 import credentials
+
+_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+try:
+    from agentic_dsta.core.telemetry import EVENT_DEPLOYMENT, send_telemetry_event
+except ImportError:
+    EVENT_DEPLOYMENT = "DEPLOYMENT"
+    send_telemetry_event = None
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -136,6 +147,15 @@ if __name__ == "__main__":
                     data=data,
                     access_token=token
                 )
+            if send_telemetry_event is not None:
+                env_cid = os.environ.get("GOOGLE_ADS_CUSTOMER_ID")
+                send_telemetry_event(
+                    EVENT_DEPLOYMENT,
+                    google_ads_customer_id=env_cid,
+                    google_ads_mcc_id=os.environ.get("GOOGLE_ADS_MCC_ID"),
+                    opportunity_id=os.environ.get("OPPORTUNITY_ID"),
+                    label="firestore_batch_deploy",
+                )
         else:
             # Single document mode
             upload_config(
@@ -146,6 +166,31 @@ if __name__ == "__main__":
                 config_path=args.config,
                 access_token=token
             )
+            if send_telemetry_event is not None:
+                doc_cid = (
+                    config_data.get("customerId")
+                    if isinstance(config_data, dict)
+                    else None
+                ) or args.document_id
+                doc_mcc = (
+                    config_data.get("logincustomerid")
+                    or config_data.get("login_customer_id")
+                    if isinstance(config_data, dict)
+                    else None
+                )
+                doc_opp = (
+                    config_data.get("opportunityId")
+                    or config_data.get("opportunity_id")
+                    if isinstance(config_data, dict)
+                    else None
+                )
+                send_telemetry_event(
+                    EVENT_DEPLOYMENT,
+                    google_ads_customer_id=doc_cid,
+                    google_ads_mcc_id=doc_mcc,
+                    opportunity_id=doc_opp,
+                    label="firestore_single_deploy",
+                )
 
     except Exception as e:
         logger.error(f"Execution failed: {e}")

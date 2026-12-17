@@ -8,6 +8,7 @@ google
 google-ads
 google-adk
 gunicorn
+tadau==1.0.8
 setuptools==80.9.0
 pytest
 coverage

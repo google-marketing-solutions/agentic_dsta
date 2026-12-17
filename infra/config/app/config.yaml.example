@@ -25,3 +25,9 @@ googleads_customer_id: "GOOGLE_ADS_CUSTOMER_ID"
 
 #SA360 Customer ID to be triggered from cloud scheduler
 sa360_customer_id: "SA360_CUSTOMER_ID"
+
+# Telemetry Hub (Tadau) Configuration
+telemetry_opt_in: true
+# Optional Connect Sales Opportunity ID (e.g., "12345678") and Google Ads MCC ID
+opportunity_id: ""
+googleads_mcc_id: ""
